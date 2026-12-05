@@ -88,6 +88,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .lb td.n{text-align:end;font-variant-numeric:tabular-nums}
 .nm{background:none;border:0;color:var(--ink);text-decoration:underline;text-underline-offset:3px;padding:6px 0;min-height:36px;text-align:start}
 .lb tr.me .nm{color:var(--gold)}
+.qh{font-size:clamp(20px,4.6vw,28px)!important;margin:6px 0 10px!important}
+.answers{display:grid;gap:8px}
+.ans{background:var(--bg2);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:10px 14px;min-height:46px;text-align:start;font-size:16px}
+.ans.ok{background:#1f6b3e;border-color:#3fbf73}
+.ans.bad{background:#7a2626;border-color:#ff7a6a}
+.ans:disabled{cursor:default}
+.fb{font-weight:800;margin-top:10px!important}.fb.g{color:#7dffa8}.fb.r{color:#ff9b8c}
 .danger{background:none;border:1px solid #ff7a6a;color:#ff9b8c;border-radius:999px;padding:8px 14px;font-weight:700;margin-top:8px;margin-inline-start:6px;min-height:40px;font-size:15px}
 .lb tr.me td{color:var(--gold);font-weight:800}
 .men{width:min(260px,80%);max-height:26vh;height:auto;display:block;margin:2px auto}
@@ -119,18 +126,38 @@ const VORT=[
  ['עד שתכלה רגל מן השוק','כל זמן שיש אנשים ברחוב, יש למי להאיר. אז ממשיכים עוד קצת.','שבת כא, ב'],
  ['זאת חנוכה','כל שמונת הנרות דולקים. האור שהפצת ממשיך הלאה גם אחרי החג.','היום השמיני'],
 ];
+const POOL=[
+['היכן נוהגים בחב״ד להעמיד את החנוכייה?','בפתח החדר, בצד שמאל מול המזוזה',['על אדן החלון הפונה לרחוב','על שולחן האוכל','ליד ארון הספרים']],
+['מתי נוהגים בחב״ד להדליק נרות חנוכה ביום חול?','זמן קצר אחרי שקיעת החמה',['בחצות היום','לפני עלות השחר','רק אחרי חצות הלילה']],
+['לפחות כמה זמן אחרי צאת הכוכבים צריכים הנרות לדלוק?','חצי שעה',['חמש דקות','שעתיים','עד הבוקר']],
+['איזו ברכה מוסיפים רק בלילה הראשון?','שהחיינו',['הגומל','בורא פרי הגפן','המוציא']],
+['מה אומרים אחרי ההדלקה?','הנרות הללו',['אשת חיל','שלום עליכם','לכה דודי']],
+['מה מוסיפים בחנוכה בתפילה ובברכת המזון?','ועל הניסים',['משיב הרוח','עננו','ותן טל ומטר']],
+['איך נקרא היום השמיני של חנוכה?','זאת חנוכה',['הושענא רבה','שמחת תורה','ל״ג בעומר']],
+['איזה חודש מתחיל בתוך ימי חנוכה?','טבת',['שבט','חשוון','אדר']],
+['מה היה מיוחד בפך השמן שנמצא?','היה חתום בחותם של הכהן הגדול',['היה עשוי זהב טהור','נמצא במערה במדבר','הספיק מראש לשמונה ימים']],
+['באיזה לילה נוהגים בחב״ד לתת יותר דמי חנוכה?','נר חמישי',['נר ראשון','נר שלישי','נר שמיני']],
+['מה שמו של אביו של יהודה המכבי?','מתתיהו',['אלעזר','יוחנן','שמעון']],
+['מי היה המלך היווני בזמן נס חנוכה?','אנטיוכוס',['אלכסנדר מוקדון','נבוכדנאצר','אחשוורוש']],
+['לפי ציור הרמב״ם, שהרבי עורר עליו, איך נראו קני המנורה במקדש?','ישרים ובאלכסון',['מעוגלים כחצאי עיגול','ישרים ומאוזנים','מפותלים כענפים']],
+['לפי אחד ההסברים, ״חנוכה״ = ״חנו כ״ה״. מה פירוש כ״ה?','עשרים וחמישה בכסלו',['כל הלילה','כהן הגדול','עשרים וחמישה ימים']],
+['בערב שבת חנוכה, מה מדליקים קודם?','נרות חנוכה, ואחר כך נרות שבת',['נרות שבת, ואחר כך נרות חנוכה','רק נרות שבת','מדליקים חנוכה רק במוצאי שבת']],
+['למה נשים נוהגות שלא לעשות מלאכה כשהנרות דולקים?','בגלל חלקן המיוחד בנס',['כי הנרות מסוכנים','כי חנוכה הוא יום טוב','כדי לשחק בסביבון']],
+['מה תפקיד ה״שמש״?','להדליק את הנרות ולהשתמש לאורו',['להאיר רק בשבת','לסמן את הנר הראשון','להיות נר תשיעי לנס']],
+];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 /* players: kept on this device */
 let mem={};
 function sget(k){try{const v=localStorage.getItem(k);return v===null?mem[k]:v}catch(e){return mem[k]}}
 function sset(k,v){mem[k]=v;try{localStorage.setItem(k,v)}catch(e){}}
 let P={};try{P=JSON.parse(sget('mvz_players')||'{}')||{}}catch(e){P={}}
 let cur=sget('mvz_cur');if(!P[cur])cur=null;
-for(const k in P){const p=P[k];p.days=p.days||[0,0,0,0,0,0,0,0];p.hist=p.hist||[]}
+for(const k in P){const p=P[k];p.days=p.days||[0,0,0,0,0,0,0,0];p.dpts=p.dpts||p.days.map((c,i)=>c*(i===4?2:1));p.dq=p.dq||[0,0,0,0,0,0,0,0];p.hist=p.hist||[]}
 const saveP=()=>sset('mvz_players',JSON.stringify(P));
 
 const img=new Image();img.src='tank.webp';
 let W=0,H=0,dpr=1,muted=false,ac=null;
-const S={night:1,given:0,goal:0,stock:6,t:0,maxT:35,peds:[],fl:[],donut:null,refill:0,run:false,bank:0,np:0,nights:[],hit:false,spawn:0,dT:8,wins:[],stars:[],bld:[]};
+const S={night:1,given:0,goal:0,stock:6,t:0,maxT:35,peds:[],fl:[],donut:null,refill:0,run:false,bank:0,np:0,nights:[],qs:[],qn:0,qbonus:0,qok:false,hit:false,spawn:0,dT:8,wins:[],stars:[],bld:[]};
 const ppl=n=>n===5?2:1;
 function beep(f,d,type){if(muted)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(.13,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 
@@ -160,8 +187,24 @@ function newPed(){
 function floater(x,y,txt,col){S.fl.push({x,y,txt,col:col||'#f5b82e',a:1})}
 
 function startNight(n){
-  Object.assign(S,{night:n,given:0,np:0,hit:false,goal:2+n*2,maxT:30+n,peds:[],fl:[],donut:null,dT:7,spawn:0,run:true});
+  if(S.qn!==n){quiz(n);return}
+  Object.assign(S,{night:n,given:0,np:S.qbonus,hit:false,goal:2+n*2,maxT:30+n,peds:[],fl:[],donut:null,dT:7,spawn:0,run:true});
   S.t=S.maxT;S.stock=Math.max(S.stock,4);ov.hidden=true;hud();
+}
+function retry(n){
+  const used=new Set(S.qs),left=POOL.filter(q=>!used.has(q)),pool=left.length?left:POOL.filter(q=>q!==S.qs[n-1]);
+  const q=pool[Math.random()*pool.length|0];delete q.o;S.qs[n-1]=q;S.qn=0;S.qbonus=0;S.qok=false;S.np=0;quiz(n);
+}
+function quiz(n,pick){
+  S.run=false;S.night=n;hud();
+  if(!S.qs.length)S.qs=shuf(POOL).slice(0,8);
+  const q=S.qs[(n-1)%S.qs.length];if(!q.o)q.o=shuf([q[1],...q[2]]);
+  const done=pick!==undefined,ok=done&&q.o[pick]===q[1];
+  const btns=q.o.map((t,i)=>`<button class="ans${done?(t===q[1]?' ok':i===pick?' bad':''):''}" data-i="${i}" ${done?'disabled':''}>${t}</button>`).join('');
+  const fb=done?`<p class="fb ${ok?'g':'r'}">${ok?'נכון! +5 נקודות לנר '+HEB[n-1]:'לא נכון. התשובה הנכונה: '+q[1]}</p><button class="go" id="b">יוצאים לנר ${HEB[n-1]}</button>`:'';
+  showCard(`<p class="src">שאלה לפני נר ${HEB[n-1]} · תשובה נכונה = 5 נקודות</p><h2 class="qh">${q[0]}</h2><div class="answers">${btns}</div>${fb}`,done?{b:()=>startNight(n)}:{});
+  if(!done)ov.querySelectorAll('.ans').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,c=q.o[i]===q[1];S.qn=n;S.qbonus=c?5:0;S.qok=c;
+    if(c){beep(660,.12);setTimeout(()=>beep(990,.2),100)}else beep(180,.3,'sawtooth');quiz(n,i)});
 }
 function hud(){$('hP').textContent=cur||'—';$('hN').textContent=HEB[S.night-1];$('hG').textContent=S.given+'/'+S.goal;$('hSc').textContent=S.bank+S.np;$('hS').textContent=S.refill>0?'…':S.stock;$('tb').style.transform='scaleX('+Math.max(0,S.t/S.maxT)+')'}
 
@@ -182,30 +225,31 @@ cv.addEventListener('pointerdown',e=>{
 
 function endNight(){
   S.run=false;
-  if(S.given<S.goal){hud();
-    showCard(`<h2>הלילה נגמר</h2><p>הדלקת ${S.given} מתוך ${S.goal}, חסרו ${S.goal-S.given}.</p><p class="src">הנקודות של לילה זה לא נשמרות אם לא הגעת ליעד.</p><button class="go" id="b">שוב נר ${HEB[S.night-1]}</button>${S.bank?`<button class="sec" id="q">לסיים ולשמור ${S.bank} נק׳</button>`:''}`,{b:()=>startNight(S.night),q:()=>finish(false)});return}
-  S.nights.push({lit:S.given,pts:S.np});S.bank+=S.np;S.np=0;hud();
+  if(S.given<S.goal){S.np=0;hud();
+    showCard(`<h2>הלילה נגמר</h2><p>הדלקת ${S.given} מתוך ${S.goal}, חסרו ${S.goal-S.given}.</p><p class="src">הנקודות של לילה זה (כולל השאלה) נשמרות רק כשמגיעים ליעד. בניסיון חוזר מתחילים משאלה חדשה.</p><button class="go" id="b">שוב נר ${HEB[S.night-1]}</button>${S.bank?`<button class="sec" id="q">לסיים ולשמור ${S.bank} נק׳</button>`:''}`,{b:()=>retry(S.night),q:()=>finish(false)});return}
+  S.nights.push({lit:S.given,pts:S.np,q:S.qok});S.bank+=S.np;S.np=0;hud();
   if(S.night===8){finish(true);return}
   const v=VORT[S.night-1];
   showCard(`<h2>נר ${HEB[S.night-1]} דולק!</h2>${menorah(S.night)}<p>הדלקת ${S.given} · סה״כ <b>${S.bank}</b> נקודות</p><p><b>${v[0]}</b> · ${v[1]}</p><p class="src">${v[2]}</p><button class="go" id="b">יוצאים לנר ${HEB[S.night]}</button><button class="sec" id="q">לסיים ולשמור</button>`,{b:()=>startNight(S.night+1),q:()=>finish(false)});
   beep(523,.2);setTimeout(()=>beep(659,.2),180);setTimeout(()=>beep(784,.35),360);
 }
 function finish(all){
-  const sc=S.bank,p=P[cur]||(P[cur]={total:0,best:0,games:0,days:[0,0,0,0,0,0,0,0],hist:[]});
-  S.nights.forEach((n,i)=>p.days[i]+=n.lit);
+  const sc=S.bank,p=P[cur]||(P[cur]=blank());
+  S.nights.forEach((n,i)=>{p.days[i]+=n.lit;p.dpts[i]+=n.pts;if(n.q)p.dq[i]++});
   p.total+=sc;p.best=Math.max(p.best,sc);p.games++;
   p.hist.unshift({d:new Date().toLocaleDateString('he-IL'),n:S.nights.map(n=>n.lit),s:sc});p.hist=p.hist.slice(0,20);saveP();
   const msg=encodeURIComponent(`${cur} סיים/ה את "מבצע חנוכה" עם ${sc} נקודות אור! 🕎`);
-  const rows=S.nights.map((n,i)=>[HEB[i],n.lit,n.pts]);
+  const rows=S.nights.map((n,i)=>[HEB[i],n.lit,n.pts,n.q?'✓':'✗']);
   showCard(`<h2>${all?'זאת חנוכה!':'סיכום משחק'}</h2><p>${esc(cur)}</p>${dayTable(rows,'סה״כ במשחק')}<p class="src">סה״כ מצטבר של ${esc(cur)}: <b>${p.total}</b> נקודות</p><button class="go" id="b">משחק חדש</button><button class="sec" id="c">החלפת שחקן</button><button class="sec" id="t">טבלת השחקנים</button><a class="sec" href="https://wa.me/?text=${msg}" target="_blank" rel="noopener">שיתוף</a>`,{b:()=>newGame(),c:()=>home(),t:()=>boardCard(()=>home())});
   S.bank=0;S.nights=[];S.night=1;hud();
 }
 function dayTable(rows,label){
   if(!rows.length)return '<p class="src">עוד לא הושלם אף לילה.</p>';
   const L=rows.reduce((a,r)=>a+r[1],0),T=rows.reduce((a,r)=>a+r[2],0);
-  return `<table class="lb"><thead><tr><th>לילה</th><th class="n">הדליקו</th><th class="n">נקודות</th></tr></thead><tbody>${rows.map(r=>`<tr><td>נר ${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td></tr>`).join('')}<tr class="me"><td>${label}</td><td class="n">${L}</td><td class="n">${T}</td></tr></tbody></table>`;
+  const Q=rows.reduce((a,r)=>a+(r[3]==='✓'||typeof r[3]==='number'?(typeof r[3]==='number'?r[3]:1):0),0);
+  return `<table class="lb"><thead><tr><th>לילה</th><th class="n">הדליקו</th><th class="n">שאלה</th><th class="n">נקודות</th></tr></thead><tbody>${rows.map(r=>`<tr><td>נר ${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[3]}</td><td class="n">${r[2]}</td></tr>`).join('')}<tr class="me"><td>${label}</td><td class="n">${L}</td><td class="n">${Q}</td><td class="n">${T}</td></tr></tbody></table>`;
 }
-const blank=()=>({total:0,best:0,games:0,days:[0,0,0,0,0,0,0,0],hist:[]});
+const blank=()=>({total:0,best:0,games:0,days:[0,0,0,0,0,0,0,0],dpts:[0,0,0,0,0,0,0,0],dq:[0,0,0,0,0,0,0,0],hist:[]});
 function ask(q,sub,ok,yes,no){showCard(`<h2>${q}</h2><p class="src">${sub} אי אפשר לבטל את זה.</p><button class="go" id="b">ביטול</button><button class="danger" id="y">${ok}</button>`,{b:no,y:yes})}
 function boardCard(back){
   const rows=Object.entries(P).sort((a,b)=>b[1].total-a[1].total);
@@ -214,22 +258,22 @@ function boardCard(back){
 }
 function playerCard(n,back){
   const p=P[n];if(!p)return;
-  const rows=p.days.map((c,i)=>[HEB[i],c,c*ppl(i+1)]).filter(r=>r[1]>0);
+  const rows=p.days.map((c,i)=>[HEB[i],c,p.dpts[i],p.dq[i]]).filter(r=>r[1]>0||r[2]>0);
   const hist=p.hist.slice(0,6).map(h=>`<li>${esc(h.d)} · ${h.n.length} לילות · <b>${h.s}</b> נק׳</li>`).join('');
   showCard(`<h2>${esc(n)}</h2><p class="src">${p.games} משחקים · שיא למשחק ${p.best}</p>${dayTable(rows,'סה״כ')}${hist?`<p class="who">משחקים אחרונים</p><ul class="rules">${hist}</ul>`:''}<button class="go" id="b">חזרה לטבלה</button><button class="sec" id="c">לשחק בתור ${esc(n)}</button><br><button class="danger" id="z">איפוס נקודות</button><button class="danger" id="x">מחיקת השחקן</button>`,{b:()=>boardCard(back),z:()=>ask(`לאפס את הנקודות של ${esc(n)}?`,'השם יישאר, והנקודות והפירוט יימחקו.','לאפס',()=>{P[n]=blank();saveP();playerCard(n,back)},()=>playerCard(n,back)),x:()=>ask(`למחוק את ${esc(n)}?`,'השחקן וכל הנקודות שלו יימחקו מהמכשיר.','למחוק',()=>{delete P[n];saveP();if(cur===n){cur=null;sset('mvz_cur','')}hud();boardCard(back)},()=>playerCard(n,back)),c:()=>{cur=n;sset('mvz_cur',n);hud();home()}});
 }
-function newGame(){S.bank=0;S.np=0;S.nights=[];S.stock=6;S.wins.forEach(w=>w.lit=false);startNight(1)}
+function newGame(){S.bank=0;S.np=0;S.nights=[];S.qs=shuf(POOL).slice(0,8);S.qs.forEach(q=>delete q.o);S.qn=0;S.qbonus=0;S.stock=6;S.wins.forEach(w=>w.lit=false);startNight(1)}
 function showCard(html,acts){ov.innerHTML='<div class="card">'+html+'</div>';ov.hidden=false;for(const k in acts){const b=$(k);if(b)b.onclick=()=>{beep(700,.1);acts[k]()}}const b=$('b');if(b&&!b.disabled)b.focus({preventScroll:true})}
 
 function home(){
   const names=Object.keys(P);
   showCard(`<h2>מבצע חנוכה</h2><p class="intro">יוצאים עם טנק המצוות ומזכים יהודים בהדלקת נרות, שמונה לילות.</p>
-<ul class="rules"><li>לוחצים על מי שיש לו <b>נר כבוי</b> בבועה ונותנים לו חנוכייה.</li><li>כל הדלקה = <b>נקודה</b>, ובנר ה׳ = <b>2 נקודות</b>. אחרי היעד ממשיכים לצבור.</li><li>נגמרו החנוכיות? לוחצים על <b>הטנק</b>. סופגנייה = עוד 4 שניות.</li></ul>
+<ul class="rules"><li>לוחצים על מי שיש לו <b>נר כבוי</b> בבועה ונותנים לו חנוכייה.</li><li>כל הדלקה = <b>נקודה</b>, ובנר ה׳ = <b>2 נקודות</b>. אחרי היעד ממשיכים לצבור.</li><li>נגמרו החנוכיות? לוחצים על <b>הטנק</b>. סופגנייה = עוד 4 שניות.</li><li>לפני כל לילה: <b>שאלה על חנוכה</b>. תשובה נכונה = 5 נקודות.</li></ul>
 <p class="who">מי משחק?</p><div class="plist">${names.map(n=>`<button class="pl" data-n="${esc(n)}" aria-pressed="${n===cur}">${esc(n)}</button>`).join('')}</div>
 <form class="add" id="af"><input id="nm" maxlength="16" placeholder="${names.length?'שחקן חדש':'השם שלך'}" aria-label="שם שחקן" autocomplete="off"><button>הוספה</button></form>
 <button class="go" id="b" ${cur?'':'disabled'}>${cur?'מדליקים נר א׳, '+esc(cur):'בוחרים שחקן'}</button>${names.length?'<br><button class="lnk" id="t">טבלת השחקנים</button>':''}`,{b:()=>newGame(),t:()=>boardCard(home)});
   ov.querySelectorAll('.pl').forEach(b=>b.onclick=()=>{cur=b.dataset.n;sset('mvz_cur',cur);hud();home()});
-  $('af').onsubmit=e=>{e.preventDefault();const n=$('nm').value.trim().slice(0,16);if(!n)return;if(!P[n])P[n]={total:0,best:0,games:0,days:[0,0,0,0,0,0,0,0],hist:[]};saveP();cur=n;sset('mvz_cur',n);hud();home()};
+  $('af').onsubmit=e=>{e.preventDefault();const n=$('nm').value.trim().slice(0,16);if(!n)return;if(!P[n])P[n]=blank();saveP();cur=n;sset('mvz_cur',n);hud();home()};
 }
 
 /* menorah with straight diagonal arms; candles placed right to left, lit from the newest (leftmost) */
